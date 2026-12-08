@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autograder</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="config.js"></script>
+  <!-- Java in the browser. Free Community license for educational use: https://cheerpj.com/licensing/ -->
+  <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+</head>
+<body>
+  <a class="skip" href="#work">Skip to the assignment</a>
+
+  <header class="masthead">
+    <div class="brand">
+      <h1><a href="#" id="course-name">Autograder</a></h1>
+      <p class="java-status" id="java-status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span><span id="java-status-text">Loading Java…</span>
+      </p>
+    </div>
+    <form class="who" id="who" autocomplete="on" onsubmit="return false">
+      <label>
+        <span>Your name</span>
+        <input id="student-name" name="name" type="text" placeholder="First and last name" required>
+      </label>
+      <label>
+        <span>Class</span>
+        <select id="student-period" name="period" required></select>
+      </label>
+    </form>
+  </header>
+
+  <div class="teacher-banner" id="teacher-banner" hidden>
+    Teacher test mode: scores from this tab are not sent to the score sheet.
+  </div>
+
+  <div class="layout">
+    <nav class="units-nav" aria-label="Units and assignments">
+      <a class="map-link" href="#">All units</a>
+      <div id="unit-nav"></div>
+    </nav>
+
+    <main class="work" id="work" tabindex="-1">
+
+      <!-- Course map: shown when no assignment is picked -->
+      <section id="overview" class="overview">
+        <h2 class="overview-title">Pick an assignment</h2>
+        <div class="legend" aria-label="Assignment types">
+          <p class="legend-item"><span class="chip chip-lab">Lab</span> Practice with one idea. <strong id="lab-pts">5 points</strong> each.</p>
+          <p class="legend-item"><span class="chip chip-project">Project</span> Brings the unit together. <strong id="project-pts">25 points</strong> each.</p>
+        </div>
+        <ol class="unit-map" id="unit-map"></ol>
+      </section>
+
+      <!-- One assignment -->
+      <section id="assignment" hidden>
+        <p class="crumb" id="a-unit"></p>
+        <header class="assignment-head">
+          <h2 id="a-title"></h2>
+          <p class="badges">
+            <span class="chip" id="a-kind"></span>
+            <span class="points" id="a-points"></span>
+          </p>
+        </header>
+        <p class="due" id="a-due"></p>
+        <p class="description" id="a-description"></p>
+
+        <div class="file-lists">
+          <div>
+            <h3 class="files-heading">Files to turn in</h3>
+            <ul class="required" id="a-files"></ul>
+          </div>
+          <div id="provided-box" hidden>
+            <h3 class="files-heading">Already provided</h3>
+            <ul class="provided" id="a-provided"></ul>
+          </div>
+        </div>
+
+        <label class="drop" id="drop" for="file-input">
+          <input id="file-input" type="file" accept=".java" multiple>
+          <span class="drop-main">Drop your <strong>.java</strong> files here, or choose them</span>
+          <span class="drop-sub">You can add files more than once. Extra helper classes are fine.</span>
+        </label>
+
+        <ul class="uploaded" id="uploaded"></ul>
+
+        <div class="actions">
+          <button type="button" class="primary" id="submit-btn" disabled>Run tests and submit</button>
+          <p class="hint" id="submit-hint" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section id="results" class="results" hidden aria-live="polite">
+        <div class="score-row">
+          <div class="score" id="score" role="img" aria-label="">
+            <svg class="circle" viewBox="0 0 220 120" aria-hidden="true">
+              <path d="M30 64 C 26 26, 92 12, 140 16 C 196 21, 212 52, 198 80 C 182 108, 104 114, 58 102 C 26 93, 14 70, 34 44 C 44 32, 60 26, 78 22" />
+            </svg>
+            <span class="score-text" id="score-text"></span>
+          </div>
+          <div class="score-meta">
+            <p class="verdict" id="verdict"></p>
+            <p class="report-status" id="report-status"></p>
+            <div class="meta-actions">
+              <button type="button" class="quiet" id="copy-btn">Copy results</button>
+              <button type="button" class="quiet" id="reload-btn" hidden>Reload page</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="problem" id="problem" hidden>
+          <p id="problem-text"></p>
+          <pre class="compiler" id="compiler-output"></pre>
+        </div>
+
+        <ol class="tests" id="tests"></ol>
+      </section>
+    </main>
+  </div>
+
+  <footer class="foot">
+    <p>Your code is compiled and tested right here in your browser. Built with CheerpJ.</p>
+  </footer>
+
+  <script src="js/java-runner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
