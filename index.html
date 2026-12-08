@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Autograder</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <script src="config.js"></script>
   <!-- Java in the browser. Free Community license for educational use: https://cheerpj.com/licensing/ -->
@@ -27,10 +24,6 @@
       <label>
         <span>Your name</span>
         <input id="student-name" name="name" type="text" placeholder="First and last name" required>
-      </label>
-      <label>
-        <span>Class</span>
-        <select id="student-period" name="period" required></select>
       </label>
     </form>
   </header>
@@ -98,9 +91,6 @@
       <section id="results" class="results" hidden aria-live="polite">
         <div class="score-row">
           <div class="score" id="score" role="img" aria-label="">
-            <svg class="circle" viewBox="0 0 220 120" aria-hidden="true">
-              <path d="M30 64 C 26 26, 92 12, 140 16 C 196 21, 212 52, 198 80 C 182 108, 104 114, 58 102 C 26 93, 14 70, 34 44 C 44 32, 60 26, 78 22" />
-            </svg>
             <span class="score-text" id="score-text"></span>
           </div>
           <div class="score-meta">

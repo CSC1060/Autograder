@@ -34,12 +34,11 @@ function doPost(e) {
     }
 
     var name = String(d.name).replace(/\s+/g, " ").trim().slice(0, 80);
-    var period = String(d.period).trim().slice(0, 40);
     var score = Number(d.score) || 0;
     var max = Number(d.maxScore) || 0;
 
-    appendSubmission_(ss, now, name, period, d, score, max, late);
-    updateGradebook_(ss, name, period, d, score, max, late);
+    appendSubmission_(ss, now, name, d, score, max, late);
+    updateGradebook_(ss, name, d, score, max, late);
 
     return json_({ ok: true, late: late });
   } catch (err) {
@@ -56,19 +55,18 @@ function doGet() {
 function validate_(d) {
   if (!d || typeof d !== "object") return "No data";
   if (!d.name || !String(d.name).trim()) return "Missing name";
-  if (!d.period) return "Missing class period";
   if (!d.assignmentId) return "Missing assignment";
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(d.assignmentId)) return "Bad assignment id";
   return null;
 }
 
-function appendSubmission_(ss, now, name, period, d, score, max, late) {
+function appendSubmission_(ss, now, name, d, score, max, late) {
   var sh = ss.getSheetByName("Submissions") || ss.insertSheet("Submissions");
   if (sh.getLastRow() === 0) {
-    sh.appendRow(["Submitted", "Name", "Period", "Unit", "Type", "Assignment", "Score", "Out of",
+    sh.appendRow(["Submitted", "Name", "Unit", "Type", "Assignment", "Score", "Out of",
                   "Percent", "Late", "Result", "Tests", "Code"]);
     sh.setFrozenRows(1);
-    sh.getRange("A1:M1").setFontWeight("bold");
+    sh.getRange("A1:L1").setFontWeight("bold");
   }
 
   var tests = (d.tests || []).map(function (t) {
@@ -87,30 +85,30 @@ function appendSubmission_(ss, now, name, period, d, score, max, late) {
   };
 
   sh.appendRow([
-    now, name, period, d.unit || "", d.kind === "project" ? "Project" : "Lab",
+    now, name, d.unit || "", d.kind === "project" ? "Project" : "Lab",
     d.assignmentTitle || d.assignmentId, score, max,
     max ? score / max : "", late ? "Late" : "", resultWords[d.status] || d.status,
     tests, code
   ]);
   var row = sh.getLastRow();
-  sh.getRange(row, 9).setNumberFormat("0%");
+  sh.getRange(row, 8).setNumberFormat("0%");
   sh.getRange(row, 1).setNumberFormat("m/d/yyyy h:mm am/pm");
 }
 
-function updateGradebook_(ss, name, period, d, score, max, late) {
+function updateGradebook_(ss, name, d, score, max, late) {
   var sh = ss.getSheetByName("Gradebook") || ss.insertSheet("Gradebook");
   if (sh.getLastRow() === 0) {
-    sh.getRange(1, 1, 1, 2).setValues([["Name", "Period"]]).setFontWeight("bold");
+    sh.getRange(1, 1).setValue("Name").setFontWeight("bold");
     sh.setFrozenRows(1);
-    sh.setFrozenColumns(2);
+    sh.setFrozenColumns(1);
   }
 
   // Find the assignment's column. Its id is stored in the header cell's note,
   // so you can rename the header text without breaking anything.
-  var lastCol = Math.max(sh.getLastColumn(), 2);
+  var lastCol = Math.max(sh.getLastColumn(), 1);
   var notes = sh.getRange(1, 1, 1, lastCol).getNotes()[0];
   var col = -1;
-  for (var c = 2; c < notes.length; c++) {
+  for (var c = 1; c < notes.length; c++) {
     if (notes[c] === d.assignmentId) { col = c + 1; break; }
   }
   if (col === -1) {
@@ -122,19 +120,18 @@ function updateGradebook_(ss, name, period, d, score, max, late) {
       .setBackground(d.kind === "project" ? "#e8eaf2" : null);
   }
 
-  // Find the student's row (same name and period, ignoring capitalization).
+  // Find the student's row (same name, ignoring capitalization).
   var lastRow = sh.getLastRow();
   var row = -1;
   if (lastRow > 1) {
-    var people = sh.getRange(2, 1, lastRow - 1, 2).getValues();
+    var people = sh.getRange(2, 1, lastRow - 1, 1).getValues();
     for (var r = 0; r < people.length; r++) {
-      if (String(people[r][0]).toLowerCase() === name.toLowerCase() &&
-          String(people[r][1]) === period) { row = r + 2; break; }
+      if (String(people[r][0]).toLowerCase() === name.toLowerCase()) { row = r + 2; break; }
     }
   }
   if (row === -1) {
     row = lastRow + 1;
-    sh.getRange(row, 1, 1, 2).setValues([[name, period]]);
+    sh.getRange(row, 1).setValue(name);
   }
 
   var cell = sh.getRange(row, col);
@@ -146,10 +143,9 @@ function updateGradebook_(ss, name, period, d, score, max, late) {
     cell.setBackground(late ? "#fde8e6" : null);
   }
 
-  // Keep students sorted by period, then name.
+  // Keep students sorted by name.
   if (sh.getLastRow() > 2) {
-    sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn())
-      .sort([{ column: 2, ascending: true }, { column: 1, ascending: true }]);
+    sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).sort({ column: 1, ascending: true });
   }
 }
 

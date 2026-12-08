@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Autograder settings. Edit this file to change the course, periods, points,
+// Autograder settings. Edit this file to change the course, points,
 // or assignments. Each assignment has a folder in /assignments with the same
 // id, holding Tests.java and any files you provide to students.
 // ---------------------------------------------------------------------------
@@ -10,9 +10,6 @@ window.AUTOGRADER_CONFIG = {
   // (see README.md, "Connect the score sheet"). Leave "" to grade without
   // reporting scores.
   reportUrl: "",
-
-  // Class periods students pick from.
-  periods: ["Period 1", "Period 2", "Period 3", "Period 4", "Period 5", "Period 6"],
 
   // Java version used to compile and run student code: 17 or 21.
   javaVersion: 17,

@@ -27,7 +27,7 @@ Java runs inside the student's browser using [CheerpJ](https://cheerpj.com)
 | Path | What it is |
 | --- | --- |
 | `index.html`, `css/`, `js/` | The student page |
-| `config.js` | **The file you edit**: course name, periods, points, units, assignments, score-sheet URL |
+| `config.js` | **The file you edit**: course name, points, units, assignments, score-sheet URL |
 | `assignments/<id>/Tests.java` | The tests for one assignment |
 | `assignments/<id>/*.java, *.txt` | Files you provide (interfaces, Maze.java, PictureLibrary.java, animalList.txt) |
 | `grader/` | The grading engine (`Grader.java` is the toolkit tests use) |

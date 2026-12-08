@@ -1,5 +1,5 @@
 (() => {
-  const CONFIG = window.AUTOGRADER_CONFIG || { units: [], periods: [] };
+  const CONFIG = window.AUTOGRADER_CONFIG || { units: [] };
   const POINTS = Object.assign({ lab: 5, project: 25 }, CONFIG.points || {});
   const LIMITS = Object.assign({ lab: 10, project: 20 }, CONFIG.timeLimitSeconds || {});
   const TEACHER_MODE = new URLSearchParams(location.search).has("teacher");
@@ -54,19 +54,13 @@
   $("lab-pts").textContent = `${POINTS.lab} points`;
   $("project-pts").textContent = `${POINTS.project} points`;
 
-  const periodSelect = $("student-period");
-  periodSelect.append(new Option("Choose…", ""));
-  for (const p of CONFIG.periods || []) periodSelect.append(new Option(p, p));
-
   try {
     $("student-name").value = localStorage.getItem("ag-name") || "";
-    periodSelect.value = localStorage.getItem("ag-period") || "";
   } catch (e) { /* storage blocked; that's fine */ }
-  for (const field of [$("student-name"), periodSelect]) {
+  for (const field of [$("student-name")]) {
     field.addEventListener("change", () => {
       try {
         localStorage.setItem("ag-name", cleanName($("student-name").value));
-        localStorage.setItem("ag-period", periodSelect.value);
       } catch (e) { /* ignore */ }
       field.classList.remove("missing");
       updateSubmitButton();
@@ -86,7 +80,6 @@
       const details = el("details", { class: "unit" });
       if (isCurrent) details.open = true;
       details.append(el("summary", null,
-        el("span", { class: "unit-num", "aria-hidden": "true", text: String(u.number) }),
         el("span", { class: "unit-name", text: `Unit ${u.number}: ${u.name}` })));
       const body = el("div", { class: "unit-body" });
       const group = (list, kind) => {
@@ -129,8 +122,7 @@
         }, el("span", { text: name }), el("small", { text: `${code || kindWord(a)}, ${pointsFor(a)} pts` })));
       }
       ol.append(el("li", { class: "unit-row" },
-        el("span", { class: "big-num", "aria-hidden": "true", text: String(u.number) }),
-        el("div", null, el("h3", { text: `Unit ${u.number}: ${u.name}` }), tiles)));
+        el("h3", { text: `Unit ${u.number}: ${u.name}` }), tiles));
     }
     if (!units.length) ol.append(el("li", { text: "No assignments are open right now." }));
   }
@@ -314,12 +306,10 @@
 
   async function submit() {
     const name = cleanName($("student-name").value);
-    const period = periodSelect.value;
-    if (!name || !period) {
-      if (!name) $("student-name").classList.add("missing");
-      if (!period) periodSelect.classList.add("missing");
-      setHint("Enter your name and class first, so your teacher gets your score.");
-      (!name ? $("student-name") : periodSelect).focus();
+    if (!name) {
+      $("student-name").classList.add("missing");
+      setHint("Enter your name first, so your teacher gets your score.");
+      $("student-name").focus();
       return;
     }
 
@@ -357,7 +347,7 @@
     setHint("");
     renderResults(results);
 
-    state.lastReport = { name, period, assignment: a, results, submittedAt: new Date() };
+    state.lastReport = { name, assignment: a, results, submittedAt: new Date() };
     if (results.status !== "internal_error") await report(state.lastReport, files);
     updateSubmitButton();
   }
@@ -373,9 +363,6 @@
     st.innerHTML = "";
     st.append(document.createTextNode(score), el("small", { text: ` / ${max}` }));
     scoreEl.setAttribute("aria-label", `Score: ${score} out of ${max}`);
-    scoreEl.classList.remove("draw");
-    void scoreEl.offsetWidth; // restart the pencil animation
-    scoreEl.classList.add("draw");
 
     const passed = r.tests.filter((t) => t.status === "passed").length;
     const verdicts = {
@@ -436,10 +423,10 @@
     }
   });
 
-  function resultsText({ name, period, assignment, results, submittedAt }) {
+  function resultsText({ name, assignment, results, submittedAt }) {
     const lines = [
       `Unit ${assignment.unit.number} ${assignment.title}: ${num(results.score)} / ${num(results.maxScore)}`,
-      `${name}, ${period}`,
+      name,
       `Submitted ${submittedAt.toLocaleString()}`,
       "",
     ];
@@ -453,7 +440,7 @@
 
   // ---------------------------------------------------------------- report to teacher
 
-  async function report({ name, period, assignment, results, submittedAt }, files) {
+  async function report({ name, assignment, results, submittedAt }, files) {
     const status = $("report-status");
     status.className = "report-status";
 
@@ -469,7 +456,6 @@
     status.textContent = "Sending your score to your teacher…";
     const payload = {
       name,
-      period,
       assignmentId: assignment.id,
       assignmentTitle: `U${assignment.unit.number} ${assignment.title}`,
       kind: assignment.kind,
